@@ -22,6 +22,13 @@
     .btn-danger:hover { background: #fecaca; }
     .btn-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
     .btn-success:hover { background: #a7f3d0; }
+    .login-overlay { position: fixed; inset: 0; z-index: 1000; background: #f0f9ff; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .login-box { width: 100%; max-width: 360px; background: white; border: 1.5px solid #c9eef8; border-radius: 16px; padding: 1.8rem 1.5rem; box-shadow: 0 8px 30px rgba(91,173,212,0.18); }
+    .login-title { font-size: 1.2rem; font-weight: 800; color: #1a4f6e; }
+    .login-sub { font-size: 0.85rem; color: #5badd4; margin: 0.2rem 0 1.3rem; }
+    .login-box input[type="email"], .login-box input[type="password"] { width: 100%; padding: 0.7rem 0.8rem; border: 1.5px solid #c9eef8; border-radius: 8px; font-size: 16px; font-family: inherit; color: #1a4f6e; }
+    .login-box input:focus { outline: none; border-color: #5badd4; }
+    .login-msg { min-height: 1.2rem; margin-top: 0.7rem; font-size: 0.83rem; color: #dc2626; }
     .sync-status { font-size: 0.8rem; font-weight: 600; color: #5badd4; margin-right: 0.3rem; }
     .sync-status.ok { color: #059669; } .sync-status.bad { color: #dc2626; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -299,6 +306,7 @@
   <div class="header-actions">
     <span class="sync-status" id="sync-status">☁️ 불러오는 중…</span>
     <button class="btn btn-primary" id="btn-sb-save" onclick="saveToSupabase()" disabled>☁️ 저장</button>
+    <button class="btn btn-secondary" onclick="if(confirm('로그아웃할까요?'))signOut()">로그아웃</button>
   </div>
 </header>
 
@@ -320,6 +328,18 @@
 <input type="file" id="pub-thumb-upload" accept="image/*" style="display:none" onchange="handlePubThumbUpload(event)">
 <input type="file" id="pub-pdf-upload" accept="application/pdf" style="display:none" onchange="handlePubPdfUpload(event)">
 <div class="toast" id="toast"></div>
+<div id="login-overlay" class="login-overlay" style="display:none">
+  <form class="login-box" onsubmit="doLogin(event)">
+    <div class="login-title">🏊 포트폴리오 관리자</div>
+    <div class="login-sub">관리자 계정으로 로그인해주세요</div>
+    <label class="form-label" for="login-email">이메일</label>
+    <input type="email" id="login-email" autocomplete="username" required>
+    <label class="form-label" for="login-pw" style="margin-top:0.9rem">비밀번호</label>
+    <input type="password" id="login-pw" autocomplete="current-password" required>
+    <div class="login-msg" id="login-msg"></div>
+    <button class="btn btn-primary" id="login-btn" type="submit" style="width:100%;margin-top:1rem;min-height:44px">로그인</button>
+  </form>
+</div>
 
 <script>
 
@@ -329,11 +349,62 @@
 const SB_URL = 'https://pssnnrtfsrjzonogqkhd.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBzc25ucnRmc3Jqem9ub2dxa2hkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE1NjY1NTMsImV4cCI6MjA5NzE0MjU1M30.oE6xieBXTiDoSYOdt5zCuwqaioj666QrGeUqY-kIAa8';
 
+/* ---------- 로그인 (Supabase Auth, 이메일/비밀번호) ---------- */
+const AUTH_STORE = 'portfolioAdmin_session';
+let session = null;   // { access_token, refresh_token, expires_at }
+function loadSession() { try { session = JSON.parse(localStorage.getItem(AUTH_STORE)); } catch (e) { session = null; } }
+function storeSession(d) {
+  session = { access_token: d.access_token, refresh_token: d.refresh_token,
+              expires_at: d.expires_at || (Math.floor(Date.now()/1000) + (d.expires_in || 3600)) };
+  localStorage.setItem(AUTH_STORE, JSON.stringify(session));
+}
+async function authCall(grant, payload) {
+  const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': SB_KEY }, body: JSON.stringify(payload)
+  });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(d.error_description || d.msg || '로그인 실패');
+  storeSession(d);
+}
+async function getToken() {
+  if (!session) throw new Error('로그인이 필요해요');
+  if (session.expires_at - Math.floor(Date.now()/1000) < 60) {
+    try { await authCall('refresh_token', { refresh_token: session.refresh_token }); }
+    catch (e) { signOut(); throw new Error('로그인이 만료됐어요. 다시 로그인해주세요'); }
+  }
+  return session.access_token;
+}
+function showLogin(msg) {
+  document.getElementById('login-overlay').style.display = 'flex';
+  document.getElementById('login-msg').textContent = msg || '';
+  setTimeout(() => document.getElementById('login-email').focus(), 50);
+}
+function signOut() {
+  session = null; dbLoaded = false;
+  localStorage.removeItem(AUTH_STORE);
+  showLogin('');
+}
+async function doLogin(ev) {
+  ev.preventDefault();
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = '로그인 중…';
+  try {
+    await authCall('password', { email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-pw').value });
+    document.getElementById('login-pw').value = '';
+    document.getElementById('login-overlay').style.display = 'none';
+    startApp();
+  } catch (e) {
+    document.getElementById('login-msg').textContent = '❌ ' + e.message;
+  } finally { btn.disabled = false; btn.textContent = '로그인'; }
+}
+function startApp() { render(); loadFromSupabase(); }
+
 async function sbReq(table, method = 'GET', body = null, query = '', upsert = false) {
+  const token = await getToken();
   const headers = {
     'Content-Type': 'application/json',
     'apikey': SB_KEY,
-    'Authorization': `Bearer ${SB_KEY}`
+    'Authorization': `Bearer ${token}`
   };
   if (method === 'POST') headers['Prefer'] = (upsert ? 'resolution=merge-duplicates,' : '') + 'return=representation';
   const res = await fetch(`${SB_URL}/rest/v1/${table}${query}`, {
@@ -350,11 +421,12 @@ async function sbReq(table, method = 'GET', body = null, query = '', upsert = fa
 async function uploadToStorage(file) {
   const ext = file.name.split('.').pop().toLowerCase();
   const filename = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+  const token = await getToken();
   const res = await fetch(`${SB_URL}/storage/v1/object/portfolio/${filename}`, {
     method: 'POST',
     headers: {
       'apikey': SB_KEY,
-      'Authorization': `Bearer ${SB_KEY}`,
+      'Authorization': `Bearer ${token}`,
       'Content-Type': file.type,
       'x-upsert': 'true'
     },
@@ -1638,7 +1710,8 @@ function moveCard(fromGi, ci, toGi) {
    INIT
    ============================================================ */
 render();
-loadFromSupabase();
+loadSession();
+if (session) startApp(); else showLogin('');
 </script>
 </body>
 </html>
