@@ -35,6 +35,7 @@
     .sidebar-label:first-child { margin-top: 0; }
     .sidebar-item { display: flex; align-items: center; gap: 0.55rem; padding: 0.65rem 1.1rem; cursor: pointer; font-size: 0.88rem; color: #2a6e8a; transition: all 0.15s; border-right: 3px solid transparent; }
     .sidebar-item:hover { background: #f0f9ff; }
+    .si-ic { flex-shrink: 0; }
     .sidebar-item.active { background: #e6f5fb; color: #1a4f6e; font-weight: 700; border-right-color: #1a7fbf; }
 
     .main-content { flex: 1; overflow-y: auto; padding: 2rem 2.2rem; }
@@ -185,45 +186,50 @@
         overflow: visible;
       }
 
-      /* Sidebar: bottom tab bar */
+      /* Sidebar: bottom tab bar — 높이 키우고 아이콘/글자 2단, 구분선·활성 표시 강화 */
       .sidebar {
         width: 100%;
         border-right: none;
-        border-top: 1.5px solid #c9eef8;
-        padding: 0;
+        border-top: 1.5px solid #9fd3ea;
+        box-shadow: 0 -4px 14px rgba(26,79,110,0.12);
+        padding: 0 0 env(safe-area-inset-bottom);
         display: flex;
         flex-direction: row;
-        overflow-x: auto;
-        overflow-y: hidden;
+        overflow: hidden;
         position: sticky;
         bottom: 0;
         background: white;
         z-index: 50;
         flex-shrink: 0;
-        padding-bottom: env(safe-area-inset-bottom);
-        -webkit-overflow-scrolling: touch;
       }
       .sidebar-label { display: none; }
       .sidebar-item {
-        flex: 0 0 auto;
-        min-width: 76px;
-        padding-left: 0.8rem !important; padding-right: 0.8rem !important;
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 66px;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 0.55rem 0.3rem;
-        font-size: 0.65rem;
+        padding: 0.5rem 0.15rem;
+        font-size: 0.7rem;
+        font-weight: 600;
         text-align: center;
         border-right: none;
+        border-left: 1px solid #e3f1f8;
         border-top: 3px solid transparent;
-        white-space: nowrap;
-        gap: 0.15rem;
-        line-height: 1.3;
+        gap: 0.2rem;
+        line-height: 1.25;
+        color: #5f8ea5;
       }
+      .sidebar-label + .sidebar-item { border-left: none; }
+      .si-ic { font-size: 1.35rem; line-height: 1; }
+      .si-tx { word-break: keep-all; }
       .sidebar-item.active {
         border-right: none;
         border-top-color: #1a7fbf;
-        background: #e6f5fb;
+        background: #dff1fa;
+        color: #0f4468;
+        font-weight: 800;
       }
 
       /* Main content */
@@ -274,7 +280,8 @@
 
     @media (max-width: 480px) {
       .header-actions .btn { font-size: 0.7rem; padding: 0.35rem 0.5rem; }
-      .sidebar-item { font-size: 0.62rem; min-width: 64px; }
+      .sidebar-item { font-size: 0.64rem; }
+      .si-ic { font-size: 1.2rem; }
     }
 
   </style>
@@ -296,12 +303,12 @@
 <div class="app-layout">
   <nav class="sidebar">
     <div class="sidebar-label">섹션 편집</div>
-    <div class="sidebar-item active" id="tab-hero"      onclick="showSection('hero')">👋 소개 (Hero)</div>
-    <div class="sidebar-item"        id="tab-career"    onclick="showSection('career')">💼 경력</div>
-    <div class="sidebar-item"        id="tab-skills"    onclick="showSection('skills')">🛠 스킬 · 자격</div>
-    <div class="sidebar-item"        id="tab-education" onclick="showSection('education')">🎓 학력 · 교육</div>
-    <div class="sidebar-item"        id="tab-projects"  onclick="showSection('projects')">🌟 프로젝트</div>
-    <div class="sidebar-item"        id="tab-publications" onclick="showSection('publications')">📚 발간물</div>
+    <div class="sidebar-item active" id="tab-hero"      onclick="showSection('hero')"><span class="si-ic">👋</span><span class="si-tx">소개</span></div>
+    <div class="sidebar-item"        id="tab-career"    onclick="showSection('career')"><span class="si-ic">💼</span><span class="si-tx">경력</span></div>
+    <div class="sidebar-item"        id="tab-skills"    onclick="showSection('skills')"><span class="si-ic">🛠</span><span class="si-tx">스킬&nbsp;·&nbsp;자격</span></div>
+    <div class="sidebar-item"        id="tab-education" onclick="showSection('education')"><span class="si-ic">🎓</span><span class="si-tx">학력&nbsp;·&nbsp;교육</span></div>
+    <div class="sidebar-item"        id="tab-projects"  onclick="showSection('projects')"><span class="si-ic">🌟</span><span class="si-tx">프로젝트</span></div>
+    <div class="sidebar-item"        id="tab-publications" onclick="showSection('publications')"><span class="si-ic">📚</span><span class="si-tx">발간물</span></div>
   </nav>
   <main class="main-content" id="main"></main>
 </div>
