@@ -7,7 +7,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f0f9ff; color: #1a4f6e; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f0f9ff; color: #1a4f6e; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; -webkit-text-size-adjust: 100%; }
 
     header { background: white; border-bottom: 1.5px solid #c9eef8; padding: 0 1.5rem; height: 58px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; box-shadow: 0 2px 10px rgba(91,173,212,0.12); z-index: 100; }
     .header-title { font-weight: 800; font-size: 1.05rem; color: #1a4f6e; display: flex; align-items: center; gap: 0.5rem; }
@@ -55,6 +55,10 @@
     textarea { resize: vertical; min-height: 72px; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.85rem; }
+    .grid-2 > *, .grid-3 > * { min-width: 0; }
+    .tight { margin-bottom: 1.2rem; }
+    .tight > .form-group { margin-bottom: 0; }
 
     .list-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.9rem; background: #f0f9ff; border: 1px solid #c9eef8; border-radius: 8px; margin-bottom: 0.45rem; }
     .list-item-content { flex: 1; min-width: 0; }
@@ -117,11 +121,42 @@
     .divider { height: 1px; background: #e6f5fb; margin: 1.2rem 0; }
 
     /* ═══════════════════════════════
+       TABLET (769px ~ 1100px) — 아이패드
+    ═══════════════════════════════ */
+    @media (min-width: 769px) and (max-width: 1100px) {
+      header { height: auto; min-height: 58px; padding: 0.6rem 1rem; gap: 0.6rem; flex-wrap: wrap; }
+      .header-actions { flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+      .header-actions .btn { font-size: 0.78rem; padding: 0.4rem 0.7rem; min-height: 38px; }
+      .sidebar { width: 150px; }
+      .sidebar-item { padding: 0.75rem 0.8rem; font-size: 0.82rem; }
+      .main-content { padding: 1.4rem 1.2rem; }
+      .section-editor { max-width: 100%; }
+      .btn-sm { min-height: 34px; }
+      input[type="text"], input[type="number"], input[type="url"], textarea, select { font-size: 16px; }
+    }
+
+    /* ═══════════════════════════════
        MOBILE RESPONSIVE (≤ 768px)
     ═══════════════════════════════ */
     @media (max-width: 768px) {
       /* body: allow scroll on mobile */
-      body { height: auto; overflow: auto; }
+      body { height: auto; min-height: 100dvh; overflow: auto; overflow-x: hidden; }
+      .main-content { overflow-x: hidden; }
+
+      /* iOS: 16px 미만 입력창은 포커스 시 화면이 확대되므로 방지 */
+      input[type="text"], input[type="number"], input[type="url"], textarea, select { font-size: 16px; }
+      /* 터치하기 쉬운 버튼 크기 */
+      .btn { min-height: 40px; }
+      .btn-sm { min-height: 36px; padding: 0.3rem 0.75rem; }
+      .grid-3 { grid-template-columns: 1fr; gap: 0.7rem; }
+
+      /* 인라인 flex 줄(이미지·입력 나열)이 넘치지 않도록 줄바꿈 허용 */
+      [style*="display:flex"] { flex-wrap: wrap; }
+      .card, .block-item, .modal-editor, .ci-editor { max-width: 100%; overflow-wrap: anywhere; }
+      img, video { max-width: 100%; }
+      pre, code { white-space: pre-wrap; word-break: break-all; }
+      .dl-steps { padding: 1rem; }
+      .range-row { flex-wrap: nowrap; }
 
       /* Header: two-row stacking */
       header {
@@ -165,11 +200,14 @@
         background: white;
         z-index: 50;
         flex-shrink: 0;
+        padding-bottom: env(safe-area-inset-bottom);
+        -webkit-overflow-scrolling: touch;
       }
       .sidebar-label { display: none; }
       .sidebar-item {
-        flex: 1;
-        min-width: 60px;
+        flex: 0 0 auto;
+        min-width: 76px;
+        padding-left: 0.8rem !important; padding-right: 0.8rem !important;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -236,7 +274,7 @@
 
     @media (max-width: 480px) {
       .header-actions .btn { font-size: 0.7rem; padding: 0.35rem 0.5rem; }
-      .sidebar-item { font-size: 0.6rem; min-width: 50px; }
+      .sidebar-item { font-size: 0.62rem; min-width: 64px; }
     }
 
   </style>
@@ -261,7 +299,7 @@
     <div class="sidebar-item active" id="tab-hero"      onclick="showSection('hero')">👋 소개 (Hero)</div>
     <div class="sidebar-item"        id="tab-career"    onclick="showSection('career')">💼 경력</div>
     <div class="sidebar-item"        id="tab-skills"    onclick="showSection('skills')">🛠 스킬 · 자격</div>
-    <div class="sidebar-item"        id="tab-education" onclick="showSection('education')">🎓 학력</div>
+    <div class="sidebar-item"        id="tab-education" onclick="showSection('education')">🎓 학력 · 교육</div>
     <div class="sidebar-item"        id="tab-projects"  onclick="showSection('projects')">🌟 프로젝트</div>
     <div class="sidebar-item"        id="tab-publications" onclick="showSection('publications')">📚 발간물</div>
   </nav>
@@ -331,6 +369,20 @@ async function saveToSupabase() {
       await sbReq('educations', 'POST', D.education.map((e, i) => ({
         icon: e.icon, school: e.school, major: e.major, detail: e.detail || null, sort_order: i + 1
       })));
+
+    // 교육·훈련 (trainings 테이블이 아직 없으면 경고만 띄우고 나머지는 계속 저장)
+    try {
+      await sbReq('trainings', 'DELETE', null, '?sort_order=gte.0');
+      if ((D.training || []).length)
+        await sbReq('trainings', 'POST', D.training.map((t, i) => ({
+          icon: t.icon || null, name: t.name, org: t.org || null,
+          start_ym: t.start || null, end_ym: t.end || null, duration: t.duration || null,
+          status: t.status || null, detail: t.detail || null, tags: t.tags || null, sort_order: i + 1
+        })));
+    } catch (te) {
+      console.error('trainings 저장 실패:', te);
+      toast('⚠️ 교육·훈련 저장 실패 — trainings 테이블을 먼저 만들어주세요', 4500);
+    }
 
     // 스킬 게이지
     await sbReq('skills', 'DELETE', null, '?sort_order=gte.0');
@@ -454,7 +506,7 @@ async function loadFromSupabase() {
   btn.disabled = true; btn.textContent = '불러오는 중...';
   try {
     const [eds, sks, tls, certs, cars, carItems,
-           projs, ptags, psecs, pimgs, plinks, pubs] = await Promise.all([
+           projs, ptags, psecs, pimgs, plinks, pubs, trs] = await Promise.all([
       sbReq('educations',       'GET', null, '?order=sort_order'),
       sbReq('skills',           'GET', null, '?order=sort_order'),
       sbReq('tools',            'GET', null, '?order=sort_order'),
@@ -466,10 +518,16 @@ async function loadFromSupabase() {
       sbReq('project_sections', 'GET', null, '?order=sort_order'),
       sbReq('project_images',   'GET', null, '?order=sort_order'),
       sbReq('project_links',    'GET', null, ''),
-      sbReq('publications',     'GET', null, '?order=sort_order')
+      sbReq('publications',     'GET', null, '?order=sort_order'),
+      sbReq('trainings',        'GET', null, '?order=sort_order').catch(() => null)
     ]);
 
     D.education = eds.map(e => ({ icon: e.icon||'', school: e.school, major: e.major||'', detail: e.detail||'' }));
+
+    if (trs) D.training = trs.map(t => ({
+      icon: t.icon||'', name: t.name, org: t.org||'', start: t.start_ym||'', end: t.end_ym||'',
+      duration: t.duration||'', status: t.status||'', detail: t.detail||'', tags: t.tags||''
+    }));
 
     D.skills.gauges = sks.map(s => ({
       name: s.name, level: s.level_label||'', isLearning: s.gauge_style === 'yellow',
@@ -593,6 +651,10 @@ const DEFAULT = {
     { icon:'📡', school:'한국방송통신대학교', major:'통계데이터과학과 학사 편입 · 2025년 — 현재', detail:'통계데이터과학과 편입 재학 중' },
     { icon:'🏫', school:'경기대학교',         major:'호텔경영학과 학사 · 2016년 — 2021년',       detail:'졸업 학점: 4.18점' }
   ],
+  training: [
+    { icon:'📊', name:'SQL 데이터 분석 캠프', org:'데이터리안', start:'', end:'', duration:'', status:'수료', detail:'', tags:'SQL' },
+    { icon:'🐍', name:'파이썬 데이터 분석 입문', org:'코드잇', start:'', end:'', duration:'', status:'수료', detail:'', tags:'Python' }
+  ],
   projects: [
     {
       topic: '① 데이터로 사회를 읽다',
@@ -709,6 +771,7 @@ const DEFAULT = {
 let D = deepClone(DEFAULT);
 let curSection = 'hero';
 let skillsTab  = 'gauges';
+let eduTab     = 'school';
 let pendingImgTarget = null;      // {type:'block'|'cover'|'carousel', gi, ci, bi?, imgIdx?}
 let pendingCoverTarget = null;    // {gi, ci} for card cover image upload
 let pendingPubTarget = null;      // {pi} for publication thumbnail upload
@@ -1012,10 +1075,20 @@ function renderCerts() {
    EDUCATION
    ============================================================ */
 function renderEdu() {
+  D.training = D.training || [];
   return `
   <div class="section-editor">
-    <div class="section-editor-title">🎓 학력</div>
-    <div class="section-editor-desc">학교, 전공, 기간 정보를 수정해요.</div>
+    <div class="section-editor-title">🎓 학력 · 교육</div>
+    <div class="section-editor-desc">학력과 교육·훈련 이력(부트캠프, 온라인 강의 등)을 수정해요.</div>
+    <div class="tab-row">
+      <button class="btn ${eduTab==='school'?'btn-primary':'btn-secondary'}" onclick="eduTab='school';render()">🏫 학력</button>
+      <button class="btn ${eduTab==='training'?'btn-primary':'btn-secondary'}" onclick="eduTab='training';render()">📚 교육 · 훈련</button>
+    </div>
+    ${eduTab === 'training' ? renderTraining() : renderSchools()}
+  </div>`;
+}
+function renderSchools() {
+  return `
     ${D.education.map((edu, i) => `
       <div class="card">
         <div class="card-header">
@@ -1034,8 +1107,43 @@ function renderEdu() {
         <div class="form-group" style="margin-bottom:0"><label class="form-label">상세 정보</label><input type="text" value="${e(edu.detail)}" oninput="D.education[${i}].detail=this.value"></div>
       </div>
     `).join('')}
-    <button class="add-btn" onclick="D.education.push({icon:'🏫',school:'새 학교',major:'학과 · 기간',detail:''});render()">+ 학교 추가</button>
-  </div>`;
+    <button class="add-btn" onclick="D.education.push({icon:'🏫',school:'새 학교',major:'학과 · 기간',detail:''});render()">+ 학교 추가</button>`;
+}
+function renderTraining() {
+  const T = D.training;
+  return `
+    <div class="info-banner"><span>💡</span><span>기간은 <b>YYYY.MM</b> 형식으로 적어요. 종료를 비우면 포트폴리오에 <b>진행 중</b>으로 표시돼요. 관련 스킬은 쉼표(,)로 구분해요.</span></div>
+    ${T.map((t, i) => `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">${e(t.icon)} ${e(t.name) || '새 교육'}</div>
+          <div class="card-actions">
+            ${i > 0 ? `<button class="btn btn-secondary btn-sm" onclick="swap(D.training,${i},${i-1});render()">↑</button>` : ''}
+            ${i < T.length-1 ? `<button class="btn btn-secondary btn-sm" onclick="swap(D.training,${i},${i+1});render()">↓</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="if(confirm('삭제할까요?')){D.training.splice(${i},1);render()}">삭제</button>
+          </div>
+        </div>
+        <div class="grid-2 tight">
+          <div class="form-group"><label class="form-label">교육명</label><input type="text" value="${e(t.name)}" oninput="D.training[${i}].name=this.value"></div>
+          <div class="form-group"><label class="form-label">주관 기관</label><input type="text" value="${e(t.org)}" placeholder="예: 데이터리안" oninput="D.training[${i}].org=this.value"></div>
+        </div>
+        <div class="grid-3 tight">
+          <div class="form-group"><label class="form-label">시작 (YYYY.MM)</label><input type="text" value="${e(t.start)}" placeholder="2025.03" oninput="D.training[${i}].start=this.value"></div>
+          <div class="form-group"><label class="form-label">종료 (비우면 진행 중)</label><input type="text" value="${e(t.end)}" placeholder="2025.04" oninput="D.training[${i}].end=this.value"></div>
+          <div class="form-group"><label class="form-label">총 기간 (선택)</label><input type="text" value="${e(t.duration)}" placeholder="6주 / 120시간" oninput="D.training[${i}].duration=this.value"></div>
+        </div>
+        <div class="grid-3 tight">
+          <div class="form-group"><label class="form-label">아이콘</label><input type="text" value="${e(t.icon)}" oninput="D.training[${i}].icon=this.value"></div>
+          <div class="form-group"><label class="form-label">상태</label>
+            <select onchange="D.training[${i}].status=this.value">
+              ${['수료','진행 중','','이수'].map(v => `<option value="${v}" ${t.status===v?'selected':''}>${v||'표시 안 함'}</option>`).join('')}
+            </select></div>
+          <div class="form-group"><label class="form-label">관련 스킬 (쉼표 구분)</label><input type="text" value="${e(t.tags)}" placeholder="SQL, 코호트 분석" oninput="D.training[${i}].tags=this.value"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:0"><label class="form-label">한 줄 설명</label><input type="text" value="${e(t.detail)}" oninput="D.training[${i}].detail=this.value"></div>
+      </div>
+    `).join('')}
+    <button class="add-btn" onclick="D.training.push({icon:'📚',name:'새 교육',org:'',start:'',end:'',duration:'',status:'수료',detail:'',tags:''});render()">+ 교육·훈련 추가</button>`;
 }
 
 /* ============================================================
@@ -1958,9 +2066,20 @@ function genSkills() {
   return `\n  <div class="section-inner"><div class="section-title">🛠 스킬 · 자격</div><div class="skills-layout"><div><div class="skills-col-title">💻 기술 스킬</div>${gauges}<div style="margin-top:1.8rem;"><div class="skills-col-title">🔧 활용 툴</div>${toolGroups}</div></div><div><div class="skills-col-title">📜 자격증</div><div class="cert-list">${certs}</div></div></div></div>`;
 }
 
+function trainingPeriod(t) {
+  const a = t.start || '', b = t.end || '';
+  let p = a ? (a + ' – ' + (b || '진행 중')) : (b || '');
+  if (t.duration) p += (p ? ' · ' : '') + t.duration;
+  return p;
+}
 function genEducation() {
   const blocks = D.education.map(edu => `\n    <div class="edu-block"><div class="edu-icon">${e(edu.icon)}</div><div><div class="edu-school">${e(edu.school)}</div><div class="edu-major">${e(edu.major)}</div><div class="edu-detail">${e(edu.detail)}</div></div></div>`).join('');
-  return `\n  <div class="section-inner"><div class="section-title">🎓 학력</div>${blocks}\n  </div>`;
+  const trs = (D.training || []).map(t => {
+    const chips = String(t.tags || '').split(',').map(x => x.trim()).filter(Boolean).map(x => `<span class="chip">${e(x)}</span>`).join('');
+    return `\n      <div class="tl-item"><div class="tl-top"><div><span class="tl-name">${e(t.name)}</span>${t.status ? `<span class="badge">${e(t.status)}</span>` : ''}</div><span class="tl-period">${e(trainingPeriod(t))}</span></div>${t.org ? `<div class="tl-org">${e(t.org)}</div>` : ''}${t.detail ? `<div class="tl-detail">${e(t.detail)}</div>` : ''}${chips ? `<div class="chips">${chips}</div>` : ''}</div>`;
+  }).join('');
+  const trHtml = trs ? `<div class="edu-sub-title">교육 · 훈련</div><div class="tl">${trs}\n    </div>` : '';
+  return `\n  <div class="section-inner"><div class="section-title">🎓 학력 · 교육</div>${trs ? '<div class="edu-sub-title">학력</div>' : ''}${blocks}${trHtml}\n  </div>`;
 }
 
 function getCardThumbSrc(card) {
@@ -2190,6 +2309,13 @@ async function handleLoadData(ev) {
     while ((em = eduRe.exec(text)) !== null)
       eduBlocks.push({ icon: em[1].trim(), school: em[2].trim(), major: em[3].trim(), detail: em[4].trim() });
     if (eduBlocks.length > 0) D.education = eduBlocks;
+    const trRe = /<div class="tl-item">([\s\S]*?)<\/div>\s*(?=<div class="tl-item">|<\/div>\s*<\/div>)/g;
+    const trBlocks = []; let tm;
+    while ((tm = trRe.exec(text)) !== null) {
+      const g = (cls) => { const m = new RegExp('class="' + cls + '"[^>]*>([\\s\\S]*?)</(?:div|span)>').exec(tm[0]); return m ? uh(m[1].replace(/<[^>]+>/g,'').trim()) : ''; };
+      trBlocks.push({ icon:'📚', name: g('tl-name'), org: g('tl-org'), start:'', end:'', duration: g('tl-period'), status: g('badge'), detail: g('tl-detail'), tags: [...tm[0].matchAll(/class="chip">([^<]*)</g)].map(m => uh(m[1])).join(', ') });
+    }
+    if (trBlocks.length > 0) D.training = trBlocks;
 
     /* 기술 스킬 게이지 */
     const skillsSec = secHtml('skills');
