@@ -1257,7 +1257,8 @@ function renderTraining() {
             </select></div>
           <div class="form-group"><label class="form-label">관련 스킬 (쉼표 구분)</label><input type="text" value="${e(t.tags)}" placeholder="SQL, 코호트 분석" oninput="D.training[${i}].tags=this.value"></div>
         </div>
-        <div class="form-group" style="margin-bottom:0"><label class="form-label">한 줄 설명</label><input type="text" value="${e(t.detail)}" oninput="D.training[${i}].detail=this.value"></div>
+        <div class="form-group" style="margin-bottom:0"><label class="form-label">한 줄 설명 <small style="font-weight:400;color:#5badd4">— 링크는 [글자](주소) 형식, 또는 🔗 버튼</small></label>
+          <div class="icon-pick"><input type="text" id="tr-detail-${i}" value="${e(t.detail)}" placeholder="예: 팀 프로젝트 진행, [수강생 인터뷰](https://...) 참여" oninput="D.training[${i}].detail=this.value"><button type="button" class="btn btn-secondary" style="flex-shrink:0" onclick="insertLink(${i})">🔗 링크</button></div></div>
       </div>
     `).join('')}
     <button class="add-btn" onclick="D.training.push({icon:'📚',name:'새 교육',org:'',start:'',end:'',duration:'',status:'수료',detail:'',tags:''});render()">+ 교육·훈련 추가</button>`;
@@ -1776,6 +1777,20 @@ function epRender() {
     });
   }
   document.getElementById('ep-grid').innerHTML = html;
+}
+/* 한 줄 설명에 [표시글자](주소) 형태의 링크를 커서 위치에 넣기 */
+function insertLink(i) {
+  const inp = document.getElementById('tr-detail-' + i);
+  const start = inp.selectionStart ?? inp.value.length, end = inp.selectionEnd ?? start;
+  const picked = inp.value.slice(start, end);
+  const label = prompt('링크로 보여줄 글자 (예: 수강생 인터뷰)', picked);
+  if (!label) return;
+  const url = prompt('링크 주소 (https:// 로 시작)', 'https://');
+  if (!url || !/^https?:\/\/\S+$/.test(url)) { toast('⚠️ 주소는 http:// 또는 https:// 로 시작해야 해요', 3500); return; }
+  const md = `[${label.replace(/[\[\]]/g, '')}](${url.trim()})`;
+  inp.value = inp.value.slice(0, start) + md + inp.value.slice(end);
+  D.training[i].detail = inp.value;
+  inp.focus();
 }
 /* 아이콘 칸 클릭 → 선택기 열기 → 고르면 해당 항목의 icon 에 넣고 화면 갱신 */
 function pickIcon(path) {
