@@ -670,7 +670,7 @@ async function loadFromSupabase() {
     }));
     D.skills.certs = certs.map(c => ({ icon: c.icon||'', name: c.name, sub: c.subtitle||'' }));
     if (tls.length)
-      D.skills.toolGroups = [{ label: '🔧 활용 툴', type: 't-all', tools: tls.map(t => t.name) }];
+      D.skills.toolGroups = [{ label: '🔧 활용 툴', tools: tls.map(t => t.name) }];
 
     D.career = cars.map(car => ({
       org: car.organization, period: car.period, open: car.is_open === true,
@@ -770,10 +770,10 @@ const DEFAULT = {
       { name:'📊 R',      level:'학습중',    isLearning:true,  desc:'통계 분석 및 데이터 시각화 기초', width:30 }
     ],
     toolGroups: [
-      { label:'📊 데이터·분석', type:'t-data',   tools:['Retool','GA (Google Analytics)'] },
-      { label:'💻 코딩',        type:'t-code',   tools:['Google Colab'] },
-      { label:'🎨 디자인',      type:'t-design', tools:['피그마','미리캔버스','망고보드'] },
-      { label:'📝 문서·협업',   type:'t-docs',   tools:['Notion'] }
+      { label:'📊 데이터·분석', tools:['Retool','GA (Google Analytics)'] },
+      { label:'💻 코딩',        tools:['Google Colab'] },
+      { label:'🎨 디자인',      tools:['피그마','미리캔버스','망고보드'] },
+      { label:'📝 문서·협업',   tools:['Notion'] }
     ],
     certs: [
       { icon:'📊', name:'ADsP',                         sub:'데이터분석준전문가' },
@@ -1143,18 +1143,7 @@ function renderTools() {
         <div class="card-title">${e(grp.label)}</div>
         <button class="btn btn-danger btn-sm" onclick="if(confirm('삭제?')){D.skills.toolGroups.splice(${gi},1);render()}">삭제</button>
       </div>
-      <div class="grid-2">
-        <div class="form-group"><label class="form-label">카테고리명</label><input type="text" value="${e(grp.label)}" oninput="D.skills.toolGroups[${gi}].label=this.value"></div>
-        <div class="form-group">
-          <label class="form-label">색상 스타일</label>
-          <select onchange="D.skills.toolGroups[${gi}].type=this.value">
-            <option value="t-data"   ${grp.type==='t-data'  ?'selected':''}>📊 파랑 (데이터)</option>
-            <option value="t-code"   ${grp.type==='t-code'  ?'selected':''}>💻 초록 (코딩)</option>
-            <option value="t-design" ${grp.type==='t-design'?'selected':''}>🎨 보라 (디자인)</option>
-            <option value="t-docs"   ${grp.type==='t-docs'  ?'selected':''}>📝 노랑 (문서)</option>
-          </select>
-        </div>
-      </div>
+      <div class="form-group"><label class="form-label">카테고리명</label><input type="text" value="${e(grp.label)}" oninput="D.skills.toolGroups[${gi}].label=this.value"></div>
       <div class="form-group" style="margin-bottom:0">
         <label class="form-label">툴 목록</label>
         ${grp.tools.map((t,ti) => `
@@ -1166,7 +1155,7 @@ function renderTools() {
         <button class="add-btn" onclick="D.skills.toolGroups[${gi}].tools.push('새 툴');render()">+ 툴 추가</button>
       </div>
     </div>
-  `).join('') + `<button class="add-btn" onclick="D.skills.toolGroups.push({label:'새 카테고리',type:'t-data',tools:['새 툴']});render()">+ 카테고리 추가</button>`;
+  `).join('') + `<button class="add-btn" onclick="D.skills.toolGroups.push({label:'새 카테고리',tools:['새 툴']});render()">+ 카테고리 추가</button>`;
 }
 function renderCerts() {
   return D.skills.certs.map((c, i) => `
