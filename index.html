@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>포트폴리오 관리자 | 채윤</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background: #f0f9ff; color: #1a4f6e; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; -webkit-text-size-adjust: 100%; }
@@ -29,6 +28,24 @@
     .login-box input[type="email"], .login-box input[type="password"] { width: 100%; padding: 0.7rem 0.8rem; border: 1.5px solid #c9eef8; border-radius: 8px; font-size: 16px; font-family: inherit; color: #1a4f6e; }
     .login-box input:focus { outline: none; border-color: #5badd4; }
     .login-msg { min-height: 1.2rem; margin-top: 0.7rem; font-size: 0.83rem; color: #dc2626; }
+    /* 아이콘(이모지) 선택기 */
+    .icon-pick { display: flex; gap: 0.5rem; align-items: stretch; }
+    .icon-pick input { flex: 1; min-width: 0; }
+    .icon-btn { width: 48px; flex-shrink: 0; border: 1.5px solid #c9eef8; background: #f0f9ff; border-radius: 8px; font-size: 1.5rem; cursor: pointer; line-height: 1; }
+    .icon-btn:hover { background: #e0f2fe; border-color: #5badd4; }
+    .ep-overlay { position: fixed; inset: 0; z-index: 900; background: rgba(26,79,110,0.4); display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .ep-box { background: white; border-radius: 16px; width: 100%; max-width: 420px; max-height: 80vh; max-height: 80dvh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,0.25); overflow: hidden; }
+    .ep-head { display: flex; gap: 0.5rem; align-items: center; padding: 0.8rem; border-bottom: 1px solid #e6f5fb; }
+    .ep-head input { flex: 1; min-width: 0; padding: 0.6rem 0.8rem; border: 1.5px solid #c9eef8; border-radius: 8px; font-size: 16px; font-family: inherit; color: #1a4f6e; }
+    .ep-close { border: none; background: #e6f5fb; border-radius: 8px; width: 40px; height: 40px; font-size: 1rem; cursor: pointer; color: #1a4f6e; flex-shrink: 0; }
+    .ep-tabs { display: flex; gap: 0.3rem; overflow-x: auto; padding: 0.5rem 0.8rem; border-bottom: 1px solid #e6f5fb; flex-shrink: 0; }
+    .ep-tab { border: none; background: #f0f9ff; color: #2a6e8a; font: inherit; font-size: 0.8rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ep-tab.on { background: #1a7fbf; color: white; }
+    .ep-grid { overflow-y: auto; padding: 0.6rem 0.8rem 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 0.2rem; }
+    .ep-cat { grid-column: 1 / -1; font-size: 0.75rem; font-weight: 700; color: #5badd4; margin: 0.5rem 0 0.1rem; }
+    .ep-e { border: none; background: none; font-size: 1.6rem; height: 44px; border-radius: 8px; cursor: pointer; }
+    .ep-e:hover { background: #e6f5fb; }
+    .ep-empty { grid-column: 1 / -1; text-align: center; color: #5badd4; font-size: 0.85rem; padding: 1.5rem 0; }
     .sync-status { font-size: 0.8rem; font-weight: 600; color: #5badd4; margin-right: 0.3rem; }
     .sync-status.ok { color: #059669; } .sync-status.bad { color: #dc2626; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -327,6 +344,13 @@
 <input type="file" id="cover-img-upload" accept="image/*" style="display:none" onchange="handleCoverImgUpload(event)">
 <input type="file" id="pub-thumb-upload" accept="image/*" style="display:none" onchange="handlePubThumbUpload(event)">
 <input type="file" id="pub-pdf-upload" accept="application/pdf" style="display:none" onchange="handlePubPdfUpload(event)">
+<div id="ep-overlay" class="ep-overlay" onclick="if(event.target===this)closeEmoji()">
+  <div class="ep-box">
+    <div class="ep-head"><input type="search" id="ep-q" placeholder="검색 (예: 데이터, 책, 커피, chart)" oninput="epRender()" autocomplete="off"><button type="button" class="ep-close" onclick="closeEmoji()">✕</button></div>
+    <div class="ep-tabs" id="ep-tabs"></div>
+    <div class="ep-grid" id="ep-grid"></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div id="login-overlay" class="login-overlay" style="display:none">
   <form class="login-box" onsubmit="doLogin(event)">
@@ -1156,7 +1180,7 @@ function renderCerts() {
         </div>
       </div>
       <div class="grid-2">
-        <div class="form-group"><label class="form-label">아이콘</label><input type="text" value="${e(c.icon)}" oninput="D.skills.certs[${i}].icon=this.value"></div>
+        <div class="form-group"><label class="form-label">아이콘</label><div class="icon-pick"><button type="button" class="icon-btn" title="아이콘 고르기" onclick="pickIcon('D.skills.certs[${i}]')">${c.icon ? e(c.icon) : '＋'}</button><input type="text" value="${e(c.icon)}" placeholder="직접 입력" oninput="D.skills.certs[${i}].icon=this.value"></div></div>
         <div class="form-group"><label class="form-label">자격증명</label><input type="text" value="${e(c.name)}" oninput="D.skills.certs[${i}].name=this.value"></div>
       </div>
       <div class="form-group" style="margin-bottom:0"><label class="form-label">부설명</label><input type="text" value="${e(c.sub)}" oninput="D.skills.certs[${i}].sub=this.value"></div>
@@ -1193,7 +1217,7 @@ function renderSchools() {
           </div>
         </div>
         <div class="grid-2">
-          <div class="form-group"><label class="form-label">아이콘</label><input type="text" value="${e(edu.icon)}" oninput="D.education[${i}].icon=this.value"></div>
+          <div class="form-group"><label class="form-label">아이콘</label><div class="icon-pick"><button type="button" class="icon-btn" title="아이콘 고르기" onclick="pickIcon('D.education[${i}]')">${edu.icon ? e(edu.icon) : '＋'}</button><input type="text" value="${e(edu.icon)}" placeholder="직접 입력" oninput="D.education[${i}].icon=this.value"></div></div>
           <div class="form-group"><label class="form-label">학교명</label><input type="text" value="${e(edu.school)}" oninput="D.education[${i}].school=this.value"></div>
         </div>
         <div class="form-group"><label class="form-label">전공 · 기간</label><input type="text" value="${e(edu.major)}" oninput="D.education[${i}].major=this.value"></div>
@@ -1226,7 +1250,7 @@ function renderTraining() {
           <div class="form-group"><label class="form-label">총 기간 (선택)</label><input type="text" value="${e(t.duration)}" placeholder="6주 / 120시간" oninput="D.training[${i}].duration=this.value"></div>
         </div>
         <div class="grid-3 tight">
-          <div class="form-group"><label class="form-label">아이콘</label><input type="text" value="${e(t.icon)}" oninput="D.training[${i}].icon=this.value"></div>
+          <div class="form-group"><label class="form-label">아이콘</label><div class="icon-pick"><button type="button" class="icon-btn" title="아이콘 고르기" onclick="pickIcon('D.training[${i}]')">${t.icon ? e(t.icon) : '＋'}</button><input type="text" value="${e(t.icon)}" placeholder="직접 입력" oninput="D.training[${i}].icon=this.value"></div></div>
           <div class="form-group"><label class="form-label">상태</label>
             <select onchange="D.training[${i}].status=this.value">
               ${['수료','진행 중','','이수'].map(v => `<option value="${v}" ${t.status===v?'selected':''}>${v||'표시 안 함'}</option>`).join('')}
@@ -1705,6 +1729,59 @@ function moveCard(fromGi, ci, toGi) {
   render();
   toast('✅ 카드를 이동했어요!');
 }
+
+
+/* ============================================================
+   아이콘(이모지) 선택기 — 외부 서비스 없이 어드민에 내장
+   ============================================================ */
+const EP_DATA = {
+  '데이터·업무': `📊 차트 통계 그래프 막대 data chart|📈 상승 증가 성장 그래프 chart|📉 하락 감소 그래프|🗄 db 데이터베이스 sql 서버|💾 저장 디스크|💻 노트북 컴퓨터 코딩 laptop|🖥 데스크톱 모니터|⌨️ 키보드|🖱 마우스|🔍 검색 돋보기 search|🔎 검색 분석|🧮 계산 계산기|📋 클립보드 목록 체크|📝 메모 작성 노트 문서|📁 폴더|📂 열린 폴더|🗂 분류 파일|📌 핀 고정|📎 클립 첨부|📅 달력 일정|🗓 달력|⏰ 알람 시간|📧 이메일 메일|✉️ 편지 메일|📞 전화|📡 안테나 방송 통신|🔧 렌치 도구|🛠 도구 수리 개발|⚙️ 설정 톱니|🧰 공구함|🔬 현미경 연구|🧪 실험 시험관|🧠 뇌 생각 ai|🤖 로봇 ai 인공지능|🌐 웹 인터넷 지구|🔗 링크 연결|🔒 잠금 보안|🔑 열쇠|💡 아이디어 전구|📣 홍보 확성기|📢 공지 스피커|🎯 목표 타깃|⚖️ 법 저울 공정|🏢 회사 건물 기관|🏛 공공 관공서 기관|🏦 은행|🏭 공장|🏪 가게 상점|🧾 영수증|💼 가방 업무 경력|🗳 투표|🐍 파이썬 python 뱀|🐘 데이터베이스 코끼리|☁️ 클라우드 구름|📱 휴대폰 모바일`,
+  '교육·성과': `🎓 졸업 학사모 학력 교육|🏫 학교 대학|📚 책 학습 공부|📖 책 읽기|📕 책 빨강|📗 책 초록|📘 책 파랑|📙 책 주황|✏️ 연필 쓰기|🖊 펜|📐 삼각자 수학|📏 자|🧑‍🏫 선생님 강사|👨‍🎓 학생 졸업|👩‍🎓 학생 졸업|🎒 가방 학교 교육 훈련|🏅 메달 자격|🏆 트로피 우승 수상|🥇 금메달 1등|🥈 은메달|🥉 동메달|🎖 훈장 수료|📜 두루마리 자격증 증서|📃 문서 증명서|✅ 완료 체크 수료|☑️ 체크|✔️ 체크|🎫 티켓 수강권|🪪 신분증 자격증|📝 시험 과제|🧑‍💻 개발자 코딩 부트캠프|👩‍💻 개발자 코딩 부트캠프|👨‍💻 개발자 코딩 부트캠프|🗣 발표 말하기|🎤 마이크 발표 강연|📺 강의 영상 온라인|🎬 영상 강의|🔖 북마크|🏷 태그 라벨`,
+  '사람·표현': `😀 웃음|😊 미소|🙂 미소|😎 멋짐|🤓 공부 똑똑|🥳 축하 파티|🤔 생각 고민|👍 좋아요 추천|👏 박수|🙌 만세|💪 힘 근력 도전|🤝 악수 협업 협력|✍️ 글쓰기 작성|👋 인사 안녕|🙏 감사 부탁|👥 사람들 팀|👤 사람|🧑‍🤝‍🧑 협업 팀|❤️ 하트 사랑|🧡 하트|💛 하트|💚 하트|💙 하트|💜 하트|🌟 별 반짝|⭐ 별|✨ 반짝 효과|🔥 불 열정 핫|🚀 로켓 성장 시작|💯 백점 만점|🎉 축하|🎊 축하|🎁 선물|🌈 무지개|🕊 평화 비둘기|🫶 하트 손|🧑‍⚕️ 의료 상담 전문가|🗨 말풍선 상담|💬 대화 말풍선 상담|💭 생각 풍선`,
+  '음식·음료': `☕ 커피 카페 바리스타|🍵 차 녹차|🧋 버블티|🥤 음료|🍰 케이크|🍞 빵|🥐 크루아상 베이커리|🍕 피자|🍔 햄버거|🍜 라면 국수|🍚 밥|🍎 사과|🍊 오렌지 귤|🍇 포도|🥗 샐러드|🍺 맥주|🍷 와인|🍳 요리|🍽 식사 레스토랑 호텔|🛎 호텔 벨 서비스|🧑‍🍳 요리사`,
+  '이동·장소': `🚗 자동차 운전 면허|🚌 버스|🚇 지하철|🚆 기차|✈️ 비행기 여행|🚲 자전거|🛵 오토바이|🏠 집|🏥 병원|🏨 호텔 숙박|🏖 해변 휴양|🗺 지도|📍 위치 장소|🧭 나침반 방향|⛰ 산|🌍 지구 세계 글로벌|🛂 여권 출입국|🧳 여행 가방|🏙 도시|🏛 박물관`,
+  '자연·활동': `🌱 새싹 성장|🌳 나무|🌸 벚꽃 봄|🌻 해바라기|☀️ 해 햇빛|🌙 달 밤|⛅ 구름 날씨|❄️ 눈 겨울|🌊 파도 바다|🏊 수영|🏊‍♀️ 수영|🐶 강아지|🐱 고양이|🐝 벌|🦋 나비|⚽ 축구|🏀 농구|🎾 테니스|🏃 달리기 러닝|🧘 요가 명상|🎨 미술 디자인 팔레트|🖌 붓 그림|🎵 음악|🎸 기타|🎮 게임|📷 사진 카메라|🎬 영화|🎧 헤드폰 듣기|🧩 퍼즐 문제 해결`,
+  '기호': `➕ 더하기 추가|➖ 빼기|➡️ 오른쪽 화살표|⬆️ 위 화살표|🔄 새로고침 반복|♻️ 재활용 순환|❗ 느낌표 중요|❓ 물음표|⚠️ 경고 주의|🔔 알림 종|🔕 알림 끔|🆕 새 신규|🆗 오케이|🔴 빨강 원|🟠 주황 원|🟡 노랑 원|🟢 초록 원|🔵 파랑 원|🟣 보라 원|⚫ 검정 원|▶️ 재생|⏸ 일시정지|🔰 초보 입문|🚩 깃발 목표`
+};
+const EP_LIST = Object.entries(EP_DATA).map(([cat, str]) => ({
+  cat, items: str.split('|').map(x => { const i = x.indexOf(' '); return { e: x.slice(0, i), k: x.slice(i + 1) }; })
+}));
+let epCb = null, epCat = '전체';
+function epRecent() { try { return JSON.parse(localStorage.getItem('ep_recent') || '[]'); } catch (e) { return []; } }
+function epRemember(em) { const r = [em, ...epRecent().filter(x => x !== em)].slice(0, 16); localStorage.setItem('ep_recent', JSON.stringify(r)); }
+function openEmoji(cb) {
+  epCb = cb; epCat = '전체';
+  document.getElementById('ep-q').value = '';
+  document.getElementById('ep-overlay').style.display = 'flex';
+  epRender();
+  if (window.matchMedia('(hover: hover)').matches) document.getElementById('ep-q').focus();
+}
+function closeEmoji() { document.getElementById('ep-overlay').style.display = 'none'; epCb = null; }
+function epPick(em) { epRemember(em); const cb = epCb; closeEmoji(); if (cb) cb(em); }
+function epRender() {
+  const q = document.getElementById('ep-q').value.trim().toLowerCase();
+  const tabs = ['전체', ...EP_LIST.map(c => c.cat)];
+  document.getElementById('ep-tabs').innerHTML = tabs.map(t =>
+    `<button type="button" class="ep-tab ${t === epCat && !q ? 'on' : ''}" onclick="epCat='${t}';document.getElementById('ep-q').value='';epRender()">${t}</button>`).join('');
+  let html = '';
+  if (q) {
+    const hits = EP_LIST.flatMap(c => c.items).filter(it => it.e === q || it.k.toLowerCase().includes(q));
+    html = hits.length ? hits.map(it => `<button type="button" class="ep-e" title="${it.k}" onclick="epPick('${it.e}')">${it.e}</button>`).join('')
+                       : '<div class="ep-empty">검색 결과가 없어요. 다른 단어로 찾아보세요</div>';
+  } else {
+    const rec = epRecent();
+    if (epCat === '전체' && rec.length) html += '<div class="ep-cat">최근 사용</div>' + rec.map(em => `<button type="button" class="ep-e" onclick="epPick('${em}')">${em}</button>`).join('');
+    EP_LIST.filter(c => epCat === '전체' || c.cat === epCat).forEach(c => {
+      html += `<div class="ep-cat">${c.cat}</div>` + c.items.map(it => `<button type="button" class="ep-e" title="${it.k}" onclick="epPick('${it.e}')">${it.e}</button>`).join('');
+    });
+  }
+  document.getElementById('ep-grid').innerHTML = html;
+}
+/* 아이콘 칸 클릭 → 선택기 열기 → 고르면 해당 항목의 icon 에 넣고 화면 갱신 */
+function pickIcon(path) {
+  openEmoji(em => { new Function('em', path + '.icon = em;')(em); render(); });
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeEmoji(); });
 
 /* ============================================================
    INIT
